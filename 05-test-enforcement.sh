@@ -14,8 +14,15 @@ echo "Exit: $?"
 
 echo ""
 echo "=== Test 2: Write snap_test_read_t (expect: DENIED) ==="
-runcon -t snap_test_process_t -- sh -c "echo hacked > /tmp/snap-merged/data/readme.txt" || true
-echo "Exit: ${PIPESTATUS[0]:-$?}"
+# Capture exit code explicitly; set -e would abort on the expected failure
+rc=0
+runcon -t snap_test_process_t -- sh -c "echo hacked > /tmp/snap-merged/data/readme.txt" || rc=$?
+echo "Exit: $rc"
+if [ "$rc" -eq 0 ]; then
+  echo "FAIL: write should have been denied"
+else
+  echo "OK: write was denied as expected"
+fi
 
 echo ""
 echo "=== Test 3: Read snap_test_rw_t (expect: success) ==="
